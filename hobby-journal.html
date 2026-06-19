@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HobbyPulse – Your Daily Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow:  #FFD93D;
+  --orange:  #FF6B35;
+  --pink:    #FF6B9D;
+  --purple:  #A855F7;
+  --blue:    #3B82F6;
+  --teal:    #06B6D4;
+  --green:   #22C55E;
+  --red:     #EF4444;
+  --bg:      #FFF8F0;
+  --card:    #FFFFFF;
+  --text:    #1E1B2E;
+  --muted:   #7C7A8E;
+  --border:  #EDE8E0;
+  --radius:  18px;
+  --shadow:  0 4px 24px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Layout ── */
+.app { max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+
+/* ── Header ── */
+.header {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF6B9D 50%, #A855F7 100%);
+  padding: 28px 24px 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  top: -60px; right: -40px;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  width: 120px; height: 120px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+  bottom: -30px; left: 30px;
+}
+.header-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+.logo { font-family: 'Fredoka One', cursive; font-size: 28px; letter-spacing: 0.5px; }
+.logo span { color: var(--yellow); }
+.date-chip {
+  background: rgba(255,255,255,0.22);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.header-sub { font-size: 14px; opacity: 0.88; margin-top: 6px; position: relative; z-index: 1; font-weight: 600; }
+
+/* ── Nav tabs ── */
+.nav {
+  display: flex;
+  background: #fff;
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-tab {
+  flex: 1;
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.nav-tab .tab-icon { font-size: 18px; }
+.nav-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+/* ── Section ── */
+.section { display: none; padding: 20px 16px; }
+.section.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  border: 1.5px solid var(--border);
+}
+.card-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.card-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+/* ── Hobby setup ── */
+.hobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hobby-slot {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 64px;
+  background: #FAFAFA;
+}
+.hobby-slot.filled {
+  border-style: solid;
+  background: #fff;
+}
+.hobby-slot:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.slot-emoji { font-size: 26px; width: 36px; text-align: center; flex-shrink: 0; }
+.slot-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.slot-empty { font-size: 12px; color: var(--muted); }
+.slot-num {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.hobby-slot { position: relative; }
+
+/* Hobby color stripes */
+.hc0{border-color:#FF6B35} .hc1{border-color:#FF6B9D} .hc2{border-color:#A855F7}
+.hc3{border-color:#3B82F6} .hc4{border-color:#06B6D4} .hc5{border-color:#22C55E}
+.hc6{border-color:#FFD93D} .hc7{border-color:#EF4444} .hc8{border-color:#F97316}
+.hc9{border-color:#8B5CF6}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px 36px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal-title { font-family: 'Fredoka One', cursive; font-size: 20px; margin-bottom: 4px; }
+.modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.modal-search {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  margin-bottom: 12px;
+  outline: none;
+  color: var(--text);
+}
+.modal-search:focus { border-color: var(--orange); }
+.hobby-list-modal { display: flex; flex-wrap: wrap; gap: 8px; }
+.hobby-pill {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: #FAFAFA;
+}
+.hobby-pill:hover { transform: scale(1.05); }
+.hobby-pill.selected { background: var(--orange); color: #fff; border-color: var(--orange); }
+.modal-close {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--orange), var(--pink));
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ── Daily Q ── */
+.progress-bar-wrap {
+  background: var(--border);
+  border-radius: 8px;
+  height: 10px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--orange), var(--pink));
+  transition: width 0.4s ease;
+}
+.progress-label { font-size: 12px; color: var(--muted); margin-bottom: 16px; font-weight: 600; }
+.question-card {
+  background: linear-gradient(135deg, #FFF8F0, #FFE8F8);
+  border-radius: var(--radius);
+  padding: 22px;
+  border: 2px solid #FFD6B8;
+  margin-bottom: 16px;
+}
+.q-number {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.q-text { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.5; margin-bottom: 16px; }
+.answer-options { display: flex; flex-direction: column; gap: 8px; }
+.answer-btn {
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+.answer-btn:hover { border-color: var(--orange); background: #FFF3EC; }
+.answer-btn.selected { border-color: var(--orange); background: var(--orange); color: #fff; }
+.answer-text {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  resize: none;
+  outline: none;
+  min-height: 90px;
+  background: #fff;
+}
+.answer-text:focus { border-color: var(--pink); }
+.next-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--orange), var(--pink));
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.15s;
+}
+.next-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Suggestion card ── */
+.suggest-card {
+  background: linear-gradient(135deg, #1E1B2E, #2D1B4E);
+  border-radius: var(--radius);
+  padding: 28px 22px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.suggest-card::before {
+  content: '';
+  position: absolute;
+  width: 180px; height: 180px;
+  background: rgba(168,85,247,0.2);
+  border-radius: 50%;
+  top: -60px; right: -40px;
+}
+.suggest-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--yellow);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  position: relative;
+}
+.suggest-emoji { font-size: 64px; margin: 8px 0; position: relative; }
+.suggest-hobby {
+  font-family: 'Fredoka One', cursive;
+  font-size: 32px;
+  color: #fff;
+  position: relative;
+}
+.suggest-reason {
+  font-size: 14px;
+  color: rgba(255,255,255,0.75);
+  margin-top: 10px;
+  line-height: 1.6;
+  position: relative;
+}
+.suggest-actions { display: flex; gap: 10px; margin-top: 16px; }
+.streak-btn {
+  flex: 1;
+  padding: 13px;
+  border-radius: 14px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.streak-btn:hover { transform: scale(1.03); }
+.streak-yes { background: var(--green); color: #fff; }
+.streak-no  { background: rgba(255,255,255,0.15); color: #fff; border: 2px solid rgba(255,255,255,0.25); }
+.streak-done-badge {
+  background: rgba(34,197,94,0.2);
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green);
+  margin-top: 12px;
+}
+
+/* ── Streak display ── */
+.streak-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.streak-flame {
+  font-family: 'Fredoka One', cursive;
+  font-size: 28px;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.streak-days { font-size: 13px; color: var(--muted); font-weight: 600; }
+.streak-dots { display: flex; gap: 5px; }
+.streak-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  border: 2px solid var(--border);
+  color: var(--muted);
+}
+.streak-dot.done { background: var(--green); color: #fff; border-color: var(--green); }
+.streak-dot.today { border-color: var(--orange); color: var(--orange); }
+
+/* ── History ── */
+.history-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1.5px solid var(--border);
+}
+.history-item:last-child { border-bottom: none; }
+.hist-emoji { font-size: 28px; flex-shrink: 0; }
+.hist-info { flex: 1; }
+.hist-date { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.hist-hobby { font-size: 15px; font-weight: 800; margin: 2px 0; }
+.hist-done { font-size: 12px; font-weight: 600; }
+.done-yes { color: var(--green); }
+.done-no  { color: var(--muted); }
+
+/* ── Setup done banner ── */
+.setup-done {
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  border-radius: var(--radius);
+  padding: 20px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.setup-done h3 { font-family: 'Fredoka One', cursive; font-size: 20px; margin-bottom: 6px; }
+.setup-done p { font-size: 13px; opacity: 0.9; }
+
+/* ── Not ready state ── */
+.not-ready {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.not-ready .nr-emoji { font-size: 56px; margin-bottom: 12px; }
+.not-ready h3 { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+.not-ready p { font-size: 14px; line-height: 1.6; }
+
+/* ── Confetti particle ── */
+.confetti-container {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 500;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  animation: confetti-fall 1.5s ease-in forwards;
+}
+@keyframes confetti-fall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+@keyframes pop-in {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop-in { animation: pop-in 0.35s ease forwards; }
+
+.all-hobbies-btn {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.tag-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--yellow);
+  color: #1E1B2E;
+  margin-left: 6px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">Hobby<span>Pulse</span> ✨</div>
+      <div class="date-chip" id="header-date"></div>
+    </div>
+    <div class="header-sub" id="header-sub">Your daily hobby journal</div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav">
+    <div class="nav-tab active" onclick="switchTab('setup')" id="tab-setup">
+      <span class="tab-icon">🎯</span>My Hobbies
+    </div>
+    <div class="nav-tab" onclick="switchTab('journal')" id="tab-journal">
+      <span class="tab-icon">📝</span>Daily Q's
+    </div>
+    <div class="nav-tab" onclick="switchTab('today')" id="tab-today">
+      <span class="tab-icon">🌟</span>Today's Pick
+    </div>
+    <div class="nav-tab" onclick="switchTab('history')" id="tab-history">
+      <span class="tab-icon">📅</span>Streaks
+    </div>
+  </div>
+
+  <!-- ── TAB: SETUP ── -->
+  <div class="section active" id="section-setup">
+    <div class="card">
+      <div class="card-title">Your 10 Hobbies 🎨</div>
+      <div class="card-sub">Tap any slot to pick a hobby. Fill all 10 to unlock your daily journal!</div>
+      <div class="hobby-grid" id="hobby-grid"></div>
+      <div style="margin-top:14px">
+        <button class="all-hobbies-btn" onclick="openModal(-1)">+ Fill remaining slots</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: JOURNAL ── -->
+  <div class="section" id="section-journal">
+    <div id="journal-content"></div>
+  </div>
+
+  <!-- ── TAB: TODAY'S PICK ── -->
+  <div class="section" id="section-today">
+    <div id="today-content"></div>
+  </div>
+
+  <!-- ── TAB: HISTORY ── -->
+  <div class="section" id="section-history">
+    <div class="card">
+      <div class="card-title">Your Streaks 🔥</div>
+      <div class="card-sub">Did you do your hobby today?</div>
+      <div class="streak-row">
+        <div>
+          <div class="streak-flame">🔥 <span id="streak-count">0</span></div>
+          <div class="streak-days">day streak</div>
+        </div>
+        <div class="streak-dots" id="streak-dots"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Past picks 📖</div>
+      <div id="history-list"><div class="not-ready"><div class="nr-emoji">🌱</div><p>Your history will appear here after your first day!</p></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Hobby picker modal -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Pick a hobby ✨</div>
+    <div class="modal-sub">Search or scroll to find yours</div>
+    <input type="text" class="modal-search" id="modal-search" placeholder="Search hobbies..." oninput="filterHobbies()">
+    <div class="hobby-list-modal" id="modal-list"></div>
+    <button class="modal-close" onclick="closeModal()">Done</button>
+  </div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────
+const ALL_HOBBIES = [
+  {name:"Drawing",emoji:"✏️"}, {name:"Painting",emoji:"🎨"}, {name:"Reading",emoji:"📚"},
+  {name:"Writing",emoji:"📝"}, {name:"Guitar",emoji:"🎸"}, {name:"Piano",emoji:"🎹"},
+  {name:"Singing",emoji:"🎤"}, {name:"Dancing",emoji:"💃"}, {name:"Cooking",emoji:"🍳"},
+  {name:"Baking",emoji:"🧁"}, {name:"Yoga",emoji:"🧘"}, {name:"Running",emoji:"🏃"},
+  {name:"Cycling",emoji:"🚴"}, {name:"Swimming",emoji:"🏊"}, {name:"Photography",emoji:"📷"},
+  {name:"Gardening",emoji:"🌱"}, {name:"Knitting",emoji:"🧶"}, {name:"Chess",emoji:"♟️"},
+  {name:"Gaming",emoji:"🎮"}, {name:"Sketching",emoji:"🖊️"}, {name:"Journaling",emoji:"📓"},
+  {name:"Meditation",emoji:"🧠"}, {name:"Hiking",emoji:"🥾"}, {name:"Crafts",emoji:"✂️"},
+  {name:"Pottery",emoji:"🏺"}, {name:"Origami",emoji:"🦢"}, {name:"Astronomy",emoji:"🔭"},
+  {name:"Coding",emoji:"💻"}, {name:"Filmmaking",emoji:"🎬"}, {name:"Podcasting",emoji:"🎙️"},
+];
+
+const QUESTIONS = [
+  {q:"How are you feeling right now?", type:"choice", opts:["😊 Great","😐 Okay","😔 Low","😤 Stressed"]},
+  {q:"How much water have you drunk today?", type:"choice", opts:["💧 Less than 1L","💧💧 1–2L","💧💧💧 More than 2L"]},
+  {q:"Did you spend time outdoors today?", type:"choice", opts:["☀️ Yes, plenty","🌤️ A little","🏠 Not at all"]},
+  {q:"How was your sleep last night?", type:"choice", opts:["😴 Amazing","🌙 Decent","😵 Terrible"]},
+  {q:"Did you do any physical activity today?", type:"choice", opts:["💪 Yes, a lot","🚶 A little walk","🛋️ Nope"]},
+  {q:"What's one word for your mood today?", type:"text"},
+  {q:"Are you looking forward to anything this week?", type:"choice", opts:["🎉 Yes, something big!","😊 A small thing","🤷 Not really"]},
+  {q:"How focused were you today?", type:"choice", opts:["🎯 Super focused","📌 Somewhat","🌀 Very distracted"]},
+  {q:"Did you connect with someone you care about today?", type:"choice", opts:["❤️ Yes","💬 Via message","😶 No"]},
+  {q:"On a scale, how productive was today?", type:"choice", opts:["⭐⭐⭐ Very","⭐⭐ Moderate","⭐ Low","🌑 Zero"]},
+];
+
+// ── State ─────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('hobbypulse') || 'null') || {
+  hobbies: Array(10).fill(null),
+  journalAnswers: [],
+  journalDate: '',
+  journalDone: false,
+  todayHobby: null,
+  todayHobbyDate: '',
+  streaks: [],          // [{date, hobby, done}]
+  currentStreak: 0,
+};
+let editingSlot = -1;
+let currentQ = 0;
+let tempAnswers = [];
+
+function save() { localStorage.setItem('hobbypulse', JSON.stringify(state)); }
+
+// ── Date helpers ──────────────────────────────────────
+function today() {
+  return new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+function dayOfWeek() {
+  return new Date().toLocaleDateString('en-IN',{weekday:'long'});
+}
+
+// ── Init ──────────────────────────────────────────────
+document.getElementById('header-date').textContent = today();
+document.getElementById('header-sub').textContent = dayOfWeek() + ' — let's pulse!';
+renderSetup();
+renderJournal();
+renderToday();
+renderHistory();
+renderStreaks();
+
+// ── Tab switching ─────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'journal')  renderJournal();
+  if (name === 'today')    renderToday();
+  if (name === 'history')  { renderHistory(); renderStreaks(); }
+}
+
+// ── Setup tab ─────────────────────────────────────────
+function renderSetup() {
+  const grid = document.getElementById('hobby-grid');
+  const colors = ['hc0','hc1','hc2','hc3','hc4','hc5','hc6','hc7','hc8','hc9'];
+  grid.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const h = state.hobbies[i];
+    const el = document.createElement('div');
+    el.className = 'hobby-slot' + (h ? ' filled ' + colors[i] : '');
+    el.onclick = () => openModal(i);
+    el.innerHTML = h
+      ? `<span class="slot-emoji">${h.emoji}</span><span class="slot-name">${h.name}</span><span class="slot-num">${i+1}</span>`
+      : `<span class="slot-emoji">➕</span><span class="slot-empty">Add hobby ${i+1}</span>`;
+    grid.appendChild(el);
+  }
+  // If all filled, show banner
+  if (state.hobbies.every(h => h)) {
+    const existing = document.querySelector('.setup-done');
+    if (!existing) {
+      const banner = document.createElement('div');
+      banner.className = 'setup-done pop-in';
+      banner.innerHTML = '<h3>🎉 All 10 set!</h3><p>Head to Daily Q\'s to answer your questions and get today\'s hobby pick.</p>';
+      document.getElementById('section-setup').insertBefore(banner, document.getElementById('section-setup').firstChild);
+    }
+  }
+}
+
+// ── Modal ─────────────────────────────────────────────
+function openModal(slot) {
+  editingSlot = slot;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modal-search').value = '';
+  renderModalList('');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+function renderModalList(query) {
+  const list = document.getElementById('modal-list');
+  const taken = state.hobbies.filter(h=>h).map(h=>h.name);
+  const filtered = ALL_HOBBIES.filter(h =>
+    h.name.toLowerCase().includes(query.toLowerCase()) && !taken.includes(h.name)
+  );
+  list.innerHTML = '';
+  filtered.forEach(h => {
+    const btn = document.createElement('button');
+    btn.className = 'hobby-pill';
+    btn.textContent = h.emoji + ' ' + h.name;
+    btn.onclick = () => selectHobby(h);
+    list.appendChild(btn);
+  });
+  if (!filtered.length) list.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:8px">No hobbies found</p>';
+}
+function filterHobbies() { renderModalList(document.getElementById('modal-search').value); }
+
+function selectHobby(h) {
+  if (editingSlot === -1) {
+    // Fill empty slots
+    for (let i = 0; i < 10; i++) {
+      if (!state.hobbies[i]) { state.hobbies[i] = h; break; }
+    }
+  } else {
+    state.hobbies[editingSlot] = h;
+  }
+  save();
+  closeModal();
+  renderSetup();
+}
+
+// ── Journal tab ───────────────────────────────────────
+function renderJournal() {
+  const el = document.getElementById('journal-content');
+  const filled = state.hobbies.filter(h=>h).length;
+
+  if (filled < 10) {
+    el.innerHTML = `<div class="not-ready"><div class="nr-emoji">🎯</div><h3>Set up your hobbies first!</h3><p>You've added ${filled}/10 hobbies. Head to the <strong>My Hobbies</strong> tab to complete your list.</p></div>`;
+    return;
+  }
+
+  // Already done today?
+  if (state.journalDone && state.journalDate === today()) {
+    el.innerHTML = `<div class="setup-done pop-in"><h3>✅ Done for today!</h3><p>You've answered all 10 questions. Check your hobby pick in <strong>Today's Pick</strong>!</p></div>`;
+    return;
+  }
+
+  // Reset answers if new day
+  if (state.journalDate !== today()) {
+    tempAnswers = Array(10).fill(null);
+    currentQ = 0;
+  }
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const el = document.getElementById('journal-content');
+  const done = currentQ >= QUESTIONS.length;
+
+  if (done) {
+    // Save and generate today's hobby
+    state.journalAnswers = tempAnswers;
+    state.journalDate = today();
+    state.journalDone = true;
+    pickTodayHobby();
+    save();
+    confetti();
+    el.innerHTML = `<div class="setup-done pop-in"><h3>🎉 All done!</h3><p>Amazing! Your hobby for today is ready. Check <strong>Today's Pick</strong>!</p></div>`;
+    return;
+  }
+
+  const q = QUESTIONS[currentQ];
+  const pct = Math.round((currentQ / QUESTIONS.length) * 100);
+
+  let answersHtml = '';
+  if (q.type === 'choice') {
+    answersHtml = `<div class="answer-options">` +
+      q.opts.map((o,i) => `<button class="answer-btn${tempAnswers[currentQ]===o?' selected':''}" onclick="selectAnswer('${o}',${currentQ})">${o}</button>`).join('') +
+      `</div>`;
+  } else {
+    answersHtml = `<textarea class="answer-text" id="text-answer" placeholder="Write freely..." onkeyup="enableNext()">${tempAnswers[currentQ]||''}</textarea>`;
+  }
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Daily Check-in 📝</div>
+      <div class="card-sub">Answer all 10 to unlock today's hobby suggestion</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${currentQ} of 10 answered</div>
+    </div>
+    <div class="question-card">
+      <div class="q-number">Question ${currentQ+1} of 10</div>
+      <div class="q-text">${q.q}</div>
+      ${answersHtml}
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()" ${tempAnswers[currentQ]?'':'disabled'}>
+      ${currentQ < 9 ? 'Next question →' : 'See my hobby pick 🎉'}
+    </button>`;
+}
+
+function selectAnswer(val, qi) {
+  tempAnswers[qi] = val;
+  document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  document.getElementById('next-btn').disabled = false;
+}
+function enableNext() {
+  const ta = document.getElementById('text-answer');
+  if (ta) {
+    tempAnswers[currentQ] = ta.value;
+    document.getElementById('next-btn').disabled = !ta.value.trim();
+  }
+}
+function nextQ() {
+  if (!tempAnswers[currentQ]) return;
+  currentQ++;
+  renderQuestion();
+}
+
+// ── Today's Pick ──────────────────────────────────────
+function pickTodayHobby() {
+  const filled = state.hobbies.filter(h=>h);
+  // Pick based on mood answer if possible
+  const moodAns = tempAnswers[0] || '';
+  let pick;
+  if (moodAns.includes('Great') || moodAns.includes('😊')) {
+    // pick energetic hobby if possible
+    const energetic = ['Running','Cycling','Dancing','Swimming','Hiking','Gaming'];
+    pick = filled.find(h => energetic.includes(h.name)) || filled[Math.floor(Math.random()*filled.length)];
+  } else if (moodAns.includes('Low') || moodAns.includes('😔')) {
+    const calm = ['Reading','Journaling','Meditation','Drawing','Sketching','Knitting','Origami'];
+    pick = filled.find(h => calm.includes(h.name)) || filled[Math.floor(Math.random()*filled.length)];
+  } else if (moodAns.includes('Stressed') || moodAns.includes('😤')) {
+    const soothing = ['Yoga','Meditation','Painting','Gardening','Cooking','Baking'];
+    pick = filled.find(h => soothing.includes(h.name)) || filled[Math.floor(Math.random()*filled.length)];
+  } else {
+    pick = filled[Math.floor(Math.random()*filled.length)];
+  }
+  state.todayHobby = pick;
+  state.todayHobbyDate = today();
+  // Add to streaks if not already today
+  const existing = state.streaks.find(s => s.date === today());
+  if (!existing) state.streaks.push({date: today(), hobby: pick, done: false});
+  save();
+}
+
+function renderToday() {
+  const el = document.getElementById('today-content');
+  const filled = state.hobbies.filter(h=>h).length;
+
+  if (filled < 10) {
+    el.innerHTML = `<div class="not-ready"><div class="nr-emoji">🌟</div><h3>Almost there!</h3><p>Add your 10 hobbies and answer today's questions to get your personalized hobby pick.</p></div>`;
+    return;
+  }
+  if (!state.journalDone || state.journalDate !== today()) {
+    el.innerHTML = `<div class="not-ready"><div class="nr-emoji">📝</div><h3>Answer today's questions first!</h3><p>Head to <strong>Daily Q's</strong> to complete your check-in. Your hobby pick is waiting!</p></div>`;
+    return;
+  }
+  if (!state.todayHobby) { el.innerHTML = ''; return; }
+
+  const h = state.todayHobby;
+  const streak = state.streaks.find(s => s.date === today());
+  const done = streak && streak.done;
+
+  const moodMap = {
+    '😊 Great': "You're in a great mood — perfect time for some energetic fun!",
+    '😐 Okay': "A little hobby time can turn okay into great 😊",
+    '😔 Low': "This calming hobby might be just what you need today.",
+    '😤 Stressed': "Take a breath — this hobby will help you unwind.",
+  };
+  const reason = moodMap[tempAnswers[0] || state.journalAnswers[0]] || "Your answers today pointed us right here!";
+
+  el.innerHTML = `
+    <div class="suggest-card pop-in">
+      <div class="suggest-label">✨ Today's hobby for you</div>
+      <div class="suggest-emoji">${h.emoji}</div>
+      <div class="suggest-hobby">${h.name}</div>
+      <div class="suggest-reason">${reason}</div>
+      ${!done ? `
+      <div class="suggest-actions">
+        <button class="streak-btn streak-yes" onclick="markDone(true)">✅ Done it!</button>
+        <button class="streak-btn streak-no" onclick="markDone(false)">⏩ Skip today</button>
+      </div>` : `
+      <div class="streak-done-badge pop-in">🔥 Marked as done! Streak updated!</div>`}
+    </div>
+    <div class="card">
+      <div class="card-title">Why ${h.name}? 🤔</div>
+      <div class="card-sub">Based on your check-in answers</div>
+      <p style="font-size:14px;line-height:1.7;color:var(--text)">Your mood, energy, and activity levels today helped us pick <strong>${h.name}</strong> as your ideal hobby. It matches how you're feeling right now and will help you grow this skill consistently.</p>
+    </div>`;
+}
+
+function markDone(did) {
+  const streak = state.streaks.find(s => s.date === today());
+  if (streak) { streak.done = did; }
+  if (did) {
+    // recalculate streak
+    let count = 0;
+    const sorted = [...state.streaks].sort((a,b)=>new Date(b.date)-new Date(a.date));
+    for (let s of sorted) { if (s.done) count++; else break; }
+    state.currentStreak = count;
+    confetti();
+  }
+  save();
+  renderToday();
+  renderStreaks();
+}
+
+// ── History + Streaks ─────────────────────────────────
+function renderStreaks() {
+  document.getElementById('streak-count').textContent = state.currentStreak;
+  const dots = document.getElementById('streak-dots');
+  const days = ['S','M','T','W','T','F','S'];
+  const todayIdx = new Date().getDay();
+  dots.innerHTML = days.map((d,i) => {
+    const cls = i === todayIdx ? 'today' : '';
+    const check = state.streaks.find(s => {
+      const sDay = new Date(s.date).getDay();
+      return sDay === i && s.done;
+    });
+    return `<div class="streak-dot${check?' done':''+cls ? ' '+cls:''}">${check?'✓':d}</div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!state.streaks.length) {
+    el.innerHTML = '<div class="not-ready"><div class="nr-emoji">🌱</div><p>Your history will appear here after your first day!</p></div>';
+    return;
+  }
+  const sorted = [...state.streaks].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  el.innerHTML = sorted.map(s => `
+    <div class="history-item">
+      <span class="hist-emoji">${s.hobby.emoji}</span>
+      <div class="hist-info">
+        <div class="hist-date">${s.date}</div>
+        <div class="hist-hobby">${s.hobby.name}</div>
+        <div class="hist-done ${s.done?'done-yes':'done-no'}">${s.done?'✅ Completed':'⏩ Skipped'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Confetti ──────────────────────────────────────────
+function confetti() {
+  const colors = ['#FF6B35','#FF6B9D','#FFD93D','#A855F7','#3B82F6','#22C55E'];
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: -10px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6+Math.random()*8}px;
+      height: ${6+Math.random()*8}px;
+      animation-delay: ${Math.random()*0.6}s;
+      animation-duration: ${1+Math.random()*0.8}s;
+      border-radius: ${Math.random()>0.5?'50%':'2px'};
+    `;
+    container.appendChild(el);
+  }
+  setTimeout(()=>container.innerHTML='', 2500);
+}
+</script>
+</body>
+</html>
